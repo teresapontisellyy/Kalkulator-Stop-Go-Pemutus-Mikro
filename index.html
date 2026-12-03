@@ -55,6 +55,30 @@ td{padding:7px 4px;border-bottom:1px solid var(--line)}
 .miss{margin-top:10px;font-size:13px;color:#b42318;font-weight:600}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(244,112,1,.7)}100%{box-shadow:0 0 0 12px rgba(244,112,1,0)}}
 .hl{animation:pulse 1s ease-out 3;border-color:#F47001!important}
+
+.res{box-shadow:inset 0 -5px 0 rgba(0,0,0,.08);border-radius:16px;padding:22px 18px}
+.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.85);opacity:.4}60%{transform:scale(1.07)}100%{transform:scale(1);opacity:1}}
+.steps{display:flex;margin-top:18px}
+.st{flex:1;text-align:center;position:relative;padding:0 4px}
+.st .dot{width:32px;height:32px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;background:#c7ced9;color:#fff;position:relative;z-index:1;transition:background .3s}
+.st:not(:last-child)::after{content:"";position:absolute;top:15px;left:calc(50% + 18px);width:calc(100% - 36px);height:3px;background:#d7dde7;border-radius:2px}
+.st b{display:block;font-size:12px}
+.st span{display:block;font-size:11.5px;color:var(--mut);line-height:1.3;margin-top:2px}
+.st.ok .dot{background:#2e9e55}.st.mid .dot{background:#d9a400}.st.or .dot{background:var(--o)}.st.bad .dot{background:#d92d20}
+.copy{display:none;width:100%;margin-top:14px;padding:12px;border:1.5px solid var(--blue);background:#fff;color:var(--blue);border-radius:10px;font:600 14px "Open Sans",sans-serif;cursor:pointer}
+.copy:hover{background:#eaf2fd}.copy.done{background:var(--blue);color:#fff}
+.gg{margin-top:16px}.gg:first-of-type{margin-top:0}
+.gh{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;margin-bottom:8px}
+.gh em{font-style:normal;font-weight:700;white-space:nowrap}
+.tw{position:relative}
+.trk{height:12px;border-radius:999px;display:flex;overflow:hidden;background:#eef1f6}
+.trk i{display:block;height:100%}
+.zg{background:var(--g)}.zy{background:var(--y)}.zr{background:var(--r);opacity:.85}
+.mk{position:absolute;top:-4px;width:5px;height:20px;background:#14213d;border-radius:3px;transform:translateX(-50%);transition:left .4s ease;box-shadow:0 0 0 2px #fff;display:none}
+.tk{position:relative;height:16px;font-size:10.5px;color:var(--mut);margin-top:4px}
+.tk span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.gnote{font-size:12px;color:var(--mut);margin-top:14px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -112,6 +136,11 @@ td{padding:7px 4px;border-bottom:1px solid var(--line)}
         <div class="ladder" id="ladder">
           <div class="p100" data-k="100%">100%</div><div class="p75" data-k="75%">75%</div><div class="p40" data-k="40%">40%</div><div class="pstop" data-k="Stop">Stop</div>
         </div>
+        <div class="steps" id="steps" style="display:none">
+          <div class="st" id="st1"><div class="dot">1</div><b>Gate</b><span id="st1t"></span></div>
+          <div class="st" id="st2"><div class="dot">2</div><b><i>Leading</i></b><span id="st2t"></span></div>
+          <div class="st" id="st3"><div class="dot">3</div><b>PDWK</b><span id="st3t"></span></div>
+        </div>
         <table id="tb" style="display:none">
           <tr><td>LAR+WO 24 bulan terakhir</td><td id="s0"></td></tr>
           <tr><td>%<i>Saving</i> &lt; 1 angsuran</td><td id="s1"></td></tr>
@@ -119,6 +148,12 @@ td{padding:7px 4px;border-bottom:1px solid var(--line)}
           <tr><td>%KUR tidak <i>eligible</i></td><td id="s3"></td></tr>
           <tr><td><b><i>Leading</i> yang terpenuhi</b></td><td id="cnt"></td></tr>
         </table>
+        <button class="copy" id="copy" type="button">Salin hasil</button>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Posisi indikator saya</h2>
+        <div id="gauges"></div>
+        <div class="gnote">Hijau dan kuning = terpenuhi. Merah = tidak terpenuhi. Garis hitam menunjukkan posisi angka Anda.</div>
       </div>
       <div class="card" id="tipc" style="margin-top:16px;display:none">
         <h2>Evaluasi untuk perbaikan</h2>
@@ -166,7 +201,8 @@ function read(){
   }
   return{lolos,larTxt,st,lar};
 }
-function calc(){
+let LAST=null,PREV=null;
+function calcBase(){
   const d=read();
   const bad=['lar','simp','etl','ne'].some(i=>{const v=num(i);return v!==null&&(isNaN(v)||v<0)});
   $('err').textContent=bad?'Isi dengan angka persen (0 atau lebih).':'';
@@ -177,10 +213,10 @@ function calc(){
   if(!d.st.ne)miss.push('%KUR tidak eligible');
   const complete=d.lolos!==null&&d.st.simp&&d.st.etl&&d.st.ne&&!bad&&curLimit()!==null;
   const res=$('res');
-  if(!complete){res.className='res idle';$('pdwk').textContent='–';$('limit').innerHTML=miss.length?'<span style="color:#b42318;font-weight:600">Belum diisi: '+miss.join(', ')+'</span>':'Lengkapi data di sebelah kiri';
+  if(!complete){LAST=null;res.className='res idle';$('pdwk').textContent='–';$('limit').innerHTML=miss.length?'<span style="color:#b42318;font-weight:600">Belum diisi: '+miss.join(', ')+'</span>':'Lengkapi data di sebelah kiri';
     $('tb').style.display='none';$('tipc').style.display='none';document.querySelectorAll('#ladder div').forEach(x=>x.classList.remove('on'));return}
   const n=['simp','etl','ne'].filter(k=>d.st[k].s!=='merah').length;
-  const p=decide(d.lolos,n),idx=KEYS.indexOf(p);
+  const p=decide(d.lolos,n),idx=KEYS.indexOf(p);LAST={d,n,p,idx};
   res.className='res '+['p100','p75','p40','pstop'][idx];
   $('pdwk').textContent=p;
   const jab=$('jab').value;
@@ -210,6 +246,76 @@ function calc(){
   $('tipc').style.display='';
 }
 ['jab','lar','larS','simp','simpS','etl','etlS','ne','neS'].forEach(i=>$(i).addEventListener('input',()=>{if(i==='jab')syncLimit();calc()}));syncLimit();
+
+function calc(){calcBase();viz()}
+const GAUGE={
+ lar :{name:'LAR+WO 24 bulan',vals:[0,5,10],vis:[0,50,100],zones:[['zg',50],['zr',50]],ticks:[[5,'5%']],stat:{ok:0,no:1}},
+ simp:{name:'%<i>Saving</i> &lt; 1 angsuran',vals:[0,10,35,50],vis:[0,20,70,100],zones:[['zg',20],['zy',50],['zr',30]],ticks:[[10,'10%'],[35,'35%']],stat:{hijau:0,kuning:1,merah:2}},
+ etl :{name:'%ETL / <i>disbursement</i> KUR',vals:[0,50,75,100],vis:[0,50,75,100],zones:[['zg',50],['zy',25],['zr',25]],ticks:[[50,'50%'],[75,'75%']],stat:{hijau:0,kuning:1,merah:2}},
+ ne  :{name:'%KUR tidak <i>eligible</i>',vals:[0,6,10],vis:[4,60,100],zones:[['zg',4],['zy',56],['zr',40]],ticks:[[0,'0%'],[6,'6%']],stat:{hijau:0,kuning:1,merah:2}}
+};
+function gpos(g,v){
+  if(g===GAUGE.ne&&v===0)return 1.5;
+  v=Math.max(0,Math.min(v,g.vals[g.vals.length-1]));
+  for(let i=0;i<g.vals.length-1;i++){
+    if(v<=g.vals[i+1]){const a=g.vals[i],b=g.vals[i+1];return g.vis[i]+(b===a?0:(v-a)/(b-a))*(g.vis[i+1]-g.vis[i])}
+  }
+  return 100;
+}
+function zoneCenter(g,i){let a=0;for(let k=0;k<i;k++)a+=g.zones[k][1];return a+g.zones[i][1]/2}
+function buildGauges(){
+  $('gauges').innerHTML=Object.keys(GAUGE).map(k=>{
+    const g=GAUGE[k];
+    return `<div class="gg"><div class="gh"><span>${g.name}</span><em id="gv_${k}">belum diisi</em></div>
+      <div class="tw"><div class="trk">${g.zones.map(z=>`<i class="${z[0]}" style="width:${z[1]}%"></i>`).join('')}</div><div class="mk" id="mk_${k}"></div></div>
+      <div class="tk">${g.ticks.map(t=>`<span style="left:${gpos(g,t[0])}%">${t[1]}</span>`).join('')}</div></div>`;
+  }).join('');
+}
+function viz(){
+  const d=read();
+  // meteran per indikator
+  const cur={lar:d.lolos===null?null:{v:d.lar!==null&&!isNaN(d.lar)?d.lar:null,s:d.lolos?'ok':'no'},simp:d.st.simp,etl:d.st.etl,ne:d.st.ne};
+  Object.keys(GAUGE).forEach(k=>{
+    const g=GAUGE[k],c=cur[k],mk=$('mk_'+k),gv=$('gv_'+k);
+    if(!c){mk.style.display='none';gv.textContent='belum diisi';gv.style.color='';return}
+    const pos=c.v!==null?gpos(g,c.v):zoneCenter(g,g.stat[c.s]);
+    mk.style.display='block';mk.style.left=Math.max(1.5,Math.min(98.5,pos))+'%';
+    const lbl=k==='lar'?(c.s==='ok'?'di bawah 5%':'5% atau lebih'):{hijau:'Hijau',kuning:'Kuning',merah:'Merah'}[c.s];
+    gv.textContent=(c.v!==null?c.v+'% · ':'')+lbl;
+    gv.style.color=(c.s==='ok'||c.s==='hijau')?'#1d6b35':(c.s==='kuning'?'#7a6500':'#a40000');
+  });
+  // alur keputusan + tombol salin
+  const steps=$('steps'),cp=$('copy');
+  if(!LAST){steps.style.display='none';cp.style.display='none';PREV=null;return}
+  const {n,p,idx}=LAST,lolos=d.lolos;
+  steps.style.display='flex';cp.style.display='block';
+  const setS=(id,cls,t)=>{$(id).className='st '+cls;$(id+'t').textContent=t};
+  setS('st1',lolos?'ok':'bad',lolos?'Lolos (< 5%)':'Tidak lolos (≥ 5%)');
+  setS('st2',n===3?'ok':(n>=1?'mid':'bad'),n+' dari 3 terpenuhi');
+  setS('st3',['ok','mid','or','bad'][idx],p==='Stop'?'Stop':'PDWK '+p);
+  if(PREV!==p){const e=$('pdwk');e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
+  PREV=p;
+}
+function copyText(){
+  if(!LAST)return '';
+  const d=read(),{n,p,idx}=LAST,L=curLimit(),jab=$('jab').value;
+  const nm={hijau:'Hijau',kuning:'Kuning',merah:'Merah'};
+  const f=(k,lab)=>lab+': '+(d.st[k].v!==null?d.st[k].v+'% ':'')+'('+nm[d.st[k].s]+')';
+  return ['Simulasi Smart PDWK Pemutus Kredit Mikro',
+    'Jabatan: '+NAMA[jab]+' | Limit normal: '+rp(L),
+    'LAR+WO 24 bulan: '+(d.lar!==null&&!isNaN(d.lar)?d.lar+'% ':'')+'('+(d.lolos?'di bawah 5%':'5% atau lebih')+')',
+    f('simp','%Saving < 1 angsuran'),f('etl','%ETL / disbursement KUR'),f('ne','%KUR tidak eligible'),
+    'Leading terpenuhi: '+n+' dari 3',
+    'Smart PDWK: '+p+' -> Limit '+rp(L*FAC[idx]),
+    '(Simulasi; kategori resmi mengikuti perhitungan MRM)'].join('\n');
+}
+$('copy').addEventListener('click',()=>{
+  const t=copyText(),b=$('copy');
+  const ok=()=>{b.textContent='Tersalin ✓';b.classList.add('done');setTimeout(()=>{b.textContent='Salin hasil';b.classList.remove('done')},1600)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>fb())}else fb();
+  function fb(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();ok()}
+});
+buildGauges();viz();
 </script>
 </body>
 </html>
