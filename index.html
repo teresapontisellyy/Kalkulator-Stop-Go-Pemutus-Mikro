@@ -392,6 +392,30 @@ html,body{max-width:100%;overflow-x:clip}
  .hrule-m svg{width:15px;height:15px;flex:none}
  .hrule-m.on{background:#fff;color:var(--blue)}
 }
+
+/* ===== revisi vercel 1 ===== */
+.how3{padding-top:26px}
+/* posisi Anda di aturan */
+.pr{position:relative;border-radius:10px;transition:background .3s,box-shadow .3s}
+.pr.me{border-bottom-color:transparent;padding:9px 8px;margin:10px -8px 4px;box-shadow:0 0 0 2px var(--rc,var(--blue)),0 6px 16px rgba(4,26,68,.12);background:var(--rb,var(--ice))}
+.pr.me:before{content:"Posisi Anda";position:absolute;top:-9px;left:10px;background:var(--rc,var(--blue));color:var(--rt,#fff);font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;line-height:1.4}
+.pr.me .pill{transform:scale(1.08);box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.pr.me{--rc:#0C57C2;--rb:#EAF2FD;--rt:#fff}
+/* kotak indikator mengikuti status */
+.ind{border-width:1.5px;transition:border-color .25s,background .25s,box-shadow .25s}
+.ind[data-st="g"]{border-color:#63BE7B;background:linear-gradient(180deg,#fff,#F1FAF4)}
+.ind[data-st="y"]{border-color:#E2CF5A;background:linear-gradient(180deg,#fff,#FFFBE9)}
+.ind[data-st="r"]{border-color:#FF6B6B;background:linear-gradient(180deg,#fff,#FFF3F3)}
+.ind[data-st="g"] .no{background:#E3F4E8;color:#1E7A3C}.ind[data-st="y"] .no{background:#FCF3C6;color:#6B5800}.ind[data-st="r"] .no{background:#FFE1E1;color:#B00000}
+/* bar bawah mengikuti PDWK */
+.mini{transition:background .4s,color .4s,opacity .3s,transform .3s}
+.mini.k0{background:linear-gradient(120deg,#16693A,#3FAE6A);color:#fff}
+.mini.k1{background:linear-gradient(120deg,#E6C93B,#F8E985);color:#3D3200}
+.mini.k2{background:linear-gradient(120deg,#B85000,#F47001);color:#fff}
+.mini.k3{background:linear-gradient(120deg,#A80000,#F03A3A);color:#fff}
+.mini.k0 small,.mini.k2 small,.mini.k3 small{color:rgba(255,255,255,.8)}
+.mini.k1 small{color:rgba(61,50,0,.7)}
+.mini.k0 .btn.pri{color:#16693A}.mini.k1 .btn.pri{color:#5C4A00}.mini.k2 .btn.pri{color:#B85000}.mini.k3 .btn.pri{color:#A80000}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 20px 30px}
 footer b{color:var(--blue)}
 @media(max-width:980px){.grid{grid-template-columns:1fr}.th3{grid-template-columns:1fr}}
@@ -506,21 +530,20 @@ footer b{color:var(--blue)}
     </section>
   </div>
   <div class="page" id="p_perbaiki">
-    <div class="grid">
+    <div class="narrow stack">
       <section class="card">
-      <div class="ch"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div><h2>Langkah tercepat naik kategori</h2></div>
-      <ul class="steps" id="steps"><li class="empty" style="display:block">Muncul setelah data lengkap.</li></ul>
-    </section>
-      <section class="card">
-    <div class="ch"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M6 16V10M11 16V6M16 16v-4"/></svg></div><h2>Posisi indikator dan jarak ke batas</h2></div>
+    <div class="ch"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M6 16V10M11 16V6M16 16v-4"/></svg></div><h2>Posisi nilai indikator Anda</h2></div>
     <div id="gauges"></div>
     <div class="gd" style="margin-top:10px">Hijau dan kuning = terpenuhi. Merah = tidak terpenuhi. Garis gelap = posisi angka Anda.</div>
   </section>
+      <section class="card">
+      <div class="ch"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div><h2>Langkah perbaikan</h2></div>
+      <ul class="steps" id="steps"><li class="empty" style="display:block">Muncul setelah data lengkap.</li></ul>
+    </section>
     </div>
   </div>
   <div class="page" id="p_aturan">
     <section class="how3" style="margin-top:0">
-  <div class="how-h"><h2>Aturan penilaian</h2><span>3 langkah sederhana</span></div>
   <div class="hw">
     <div class="hc">
       <div class="hn">1</div>
@@ -540,11 +563,11 @@ footer b{color:var(--blue)}
     <div class="hc">
       <div class="hn">3</div>
       <h3>Kategori PDWK</h3>
-      <div class="pr"><span class="pk ok">Lolos</span><span class="pc">≥ 1 <i>leading</i> terpenuhi</span><span class="pill p100">100%</span></div>
-      <div class="pr"><span class="pk ok">Lolos</span><span class="pc">Tidak ada <i>leading</i> terpenuhi</span><span class="pill p75">75%</span></div>
-      <div class="pr"><span class="pk no">Tidak</span><span class="pc">3 <i>leading</i> terpenuhi</span><span class="pill p75">75%</span></div>
-      <div class="pr"><span class="pk no">Tidak</span><span class="pc">1–2 <i>leading</i> terpenuhi</span><span class="pill p40">40%</span></div>
-      <div class="pr"><span class="pk no">Tidak</span><span class="pc">Tidak ada <i>leading</i> terpenuhi</span><span class="pill p0">Stop</span></div>
+      <div class="pr" data-r="1-1"><span class="pk ok">Lolos</span><span class="pc">≥ 1 <i>leading</i> terpenuhi</span><span class="pill p100">100%</span></div>
+      <div class="pr" data-r="1-0"><span class="pk ok">Lolos</span><span class="pc">Tidak ada <i>leading</i> terpenuhi</span><span class="pill p75">75%</span></div>
+      <div class="pr" data-r="0-3"><span class="pk no">Tidak</span><span class="pc">3 <i>leading</i> terpenuhi</span><span class="pill p75">75%</span></div>
+      <div class="pr" data-r="0-12"><span class="pk no">Tidak</span><span class="pc">1–2 <i>leading</i> terpenuhi</span><span class="pill p40">40%</span></div>
+      <div class="pr" data-r="0-0"><span class="pk no">Tidak</span><span class="pc">Tidak ada <i>leading</i> terpenuhi</span><span class="pill p0">Stop</span></div>
     </div>
   </div>
   <div class="hf"><span>💡 Limit = limit normal × PDWK</span><span>Ini simulasi berdasarkan aturan <i>rule-based</i> <i>Smart</i> PDWK. Kategori resmi tetap mengikuti hasil perhitungan MRM.</span></div>
@@ -607,6 +630,7 @@ function hints(d){
     const box=document.querySelector(`.ind[data-k="${k}"]`),typed=num(k)!==null&&!isNaN(num(k));
     box.querySelectorAll('.chip').forEach(c=>{const on=c.dataset.s===cur[k];c.classList.toggle('on',on);c.classList.toggle('auto',on&&typed)});
     $(k).classList.toggle('bad',isNaN(num(k)));
+    box.dataset.st=isNaN(num(k))?'':({ok:'g',hijau:'g',kuning:'y',no:'r',merah:'r'}[cur[k]]||'');
     const h=$('h_'+k),s=cur[k];let dot='',t='Belum diisi';
     if(isNaN(num(k))){dot='r';t='Isi dengan angka persen (0 atau lebih)'}
     else if(k==='lar'&&s){const v=d.lar;dot=s==='ok'?'g':'r';
@@ -651,6 +675,8 @@ function count(id,to){const el=$(id),from=anim[id]??0,t0=performance.now();anim[
 /* ---------- hitung ---------- */
 let LAST=null,PREV=null,MISS=4;const _m=()=>{if(typeof mini==='function')mini()};
 function badge(s,txt){return `<span class="bd ${s}">${txt||s}</span>`}
+function markRule(){const r=LAST?(LAST.d.lolos?(LAST.n>=1?'1-1':'1-0'):(LAST.n===3?'0-3':(LAST.n>=1?'0-12':'0-0'))):'';
+  document.querySelectorAll('.pr[data-r]').forEach(x=>{x.classList.toggle('me',x.dataset.r===r);x.classList.remove('k0','k1','k2','k3');if(x.dataset.r===r)x.classList.add('k'+LAST.idx)})}
 function calc(){
   const d=read();hints(d);gauges(d);
   const bad=['lar','simp','etl','ne'].some(k=>isNaN(num(k)));
@@ -666,7 +692,7 @@ function calc(){
     lad.forEach(x=>x.className='');$('cnt').textContent='–';
     $('miss').textContent=miss.length?'Belum diisi: '+miss.join(', '):'';
     ['sp1','sp2','sp3'].forEach(i=>{$(i).className='sp';$(i+'t').textContent='–'});
-    $('steps').innerHTML='<li class="empty" style="display:block">Lengkapi data di halaman <b>Isi data</b> dulu.</li>';_m();return}
+    $('steps').innerHTML='<li class="empty" style="display:block">Lengkapi data di halaman <b>Isi data</b> dulu.</li>';markRule();_m();return}
   const n=['simp','etl','ne'].filter(k=>d.st[k].s!=='merah').length,p=decide(d.lolos,n),idx=KEYS.indexOf(p);LAST={d,n,p,idx};
   rb.className='rbig k'+idx;
   const pe=$('pdwk');pe.textContent=p;
@@ -678,7 +704,7 @@ function calc(){
   set('sp1',d.lolos?'ok':'bad',d.lolos?'Lolos (< 7%)':'Tidak lolos (≥ 7%)');
   set('sp2',n===3?'ok':(n>=1?'mid':'bad'),n+' dari 3 terpenuhi');
   set('sp3',['ok','mid','or','bad'][idx],p==='Stop'?'Stop':'PDWK '+p);
-  steps(d,n,p);_m();
+  steps(d,n,p);markRule();_m();
 }
 function steps(d,n,p){
   const out=[];
@@ -749,7 +775,7 @@ document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',()=
 const PAGES={isi:['Langkah 1 dari 3','Isi data pemutus','Isi angka dari dashboard. Belum hafal angkanya? Pilih saja status warnanya. Hasil muncul langsung di bawah.'],
  hasil:['Langkah 2 dari 3','Hasil <i>Smart</i> PDWK','Kategori dan perkiraan limit pemutus.'],
  perbaiki:['Langkah 3 dari 3','Evaluasi hasil','Indikator mana yang perlu diperbaiki dan berapa jaraknya.'],
- aturan:['Panduan','Aturan penilaian','Ringkas: gate, <i>leading</i>, lalu kategori PDWK.']};
+ aturan:['Panduan','Aturan penilaian','3 langkah sederhana']};
 let PAGE='isi';
 function show(pg,push){if(!PAGES[pg])pg='isi';PAGE=pg;
   document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='p_'+pg));
@@ -768,9 +794,9 @@ function mini(){const m=$('mini');
   const v=$('mval'),dot=['#63BE7B','#F8E985','#F47001','#FF3131'];
   ['hasil','perbaiki'].forEach(k=>{const n=$('nd_'+k);if(LAST){n.style.display='block';n.style.background=dot[LAST.idx]}else n.style.display='none'});
   $('msm').innerHTML=LAST?'<i>Smart</i> PDWK':'Belum lengkap';
-  if(!LAST){v.textContent=MISS>0?'Isi '+MISS+' data lagi':'Periksa isian yang belum valid';$('mgo').textContent='›';m.classList.add('inc');
+  if(!LAST){v.textContent=MISS>0?'Isi '+MISS+' data lagi':'Periksa isian yang belum valid';$('mgo').textContent='›';m.classList.add('inc');m.classList.remove('k0','k1','k2','k3');
     return}
-  m.classList.remove('inc');v.innerHTML=LAST.p+' · '+rp(NORMAL[jab]*FAC[LAST.idx]);v.style.color='#fff';
+  m.classList.remove('inc','k0','k1','k2','k3');m.classList.add('k'+LAST.idx);v.innerHTML=LAST.p+' · '+rp(NORMAL[jab]*FAC[LAST.idx]);v.style.color='';
   $('mgo').textContent=PAGE==='isi'?'Lihat hasil →':(PAGE==='hasil'?'Evaluasi hasil →':'Ubah data →')}
 
 calc();show(location.hash.slice(1)||'isi',false);
