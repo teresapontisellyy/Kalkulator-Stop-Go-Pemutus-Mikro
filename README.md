@@ -1,4 +1,4 @@
-# SmartPDWKPemutusMikro
+# Smart PDWK Pemutus Mikro
 
 Kalkulator untuk mensimulasikan **Smart PDWK** pemutus kredit mikro. Masukkan angka dari dashboard, lalu kalkulator menampilkan kategori PDWK dan perkiraan limit.
 
